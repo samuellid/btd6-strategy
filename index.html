@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTD6 Strategy Planner — Build, Upgrade &amp; Plan</title>
+  <meta name="description" content="Fan-made Bloons TD 6 strategy planner: pick a map and mode, drag in monkeys, and get next-move recommendations and a round-by-round game plan.">
+  <meta name="theme-color" content="#0e2416">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='42' rx='30' ry='36' fill='%23e04040'/%3E%3Cpath d='M44 77h12l-6 9z' fill='%23e04040'/%3E%3Cellipse cx='40' cy='30' rx='7' ry='11' fill='%23fff' opacity='.45'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Gradients for the drawn fallback monkey (used only if an image is missing) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="fur" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#d9955a"/><stop offset=".55" stop-color="#9a5524"/><stop offset="1" stop-color="#5a2e0e"/></radialGradient>
+      <radialGradient id="skin" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#fff2dc"/><stop offset="1" stop-color="#e3a466"/></radialGradient>
+      <radialGradient id="gold" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff8c2"/><stop offset=".5" stop-color="#ffc82c"/><stop offset="1" stop-color="#cf8400"/></radialGradient>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span id="brand-avatar"></span>
+        <div>
+          <h1>BTD6 <span>Strategy</span> Planner</h1>
+          <p>Drag monkeys in, tap to upgrade, and the plan grows around your picks.</p>
+        </div>
+      </div>
+      <div class="setup-inline">
+        <div class="control-group">
+          <label for="map-select">Map</label>
+          <select id="map-select"></select>
+        </div>
+        <div class="control-group">
+          <label for="mode-select">Difficulty &amp; Mode</label>
+          <select id="mode-select"></select>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btn-synergies">Synergies</button>
+        <button class="btn" id="btn-undo">Undo</button>
+        <button class="btn btn-banana" id="btn-clear">Clear</button>
+      </div>
+      <div class="playstyle" id="playstyle" role="group" aria-label="Playstyle">
+        <span class="playstyle-label">Playstyle</span>
+        <button class="toggle" role="switch" data-pref="farm" title="Add Banana Farms early and snowball money. Only in modes that allow income.">
+          <span class="switch" aria-hidden="true"></span>Farm for cash</button>
+        <button class="toggle" role="switch" data-pref="afk" title="Avoid towers that need lots of ability use or manual aiming.">
+          <span class="switch" aria-hidden="true"></span>Low micro</button>
+        <button class="toggle" role="switch" data-pref="budget" title="Keep suggestions to Tier 4 and below.">
+          <span class="switch" aria-hidden="true"></span>No Tier 5s</button>
+        <button class="toggle" role="switch" data-pref="noHero" title="Don't recommend a hero.">
+          <span class="switch" aria-hidden="true"></span>No hero</button>
+        <span class="playstyle-sep" aria-hidden="true"></span>
+        <span class="playstyle-label">Challenge</span>
+        <label class="mini-select" title="Limit how many monkeys a strategy can use (the hero counts)">Monkey limit
+          <select id="limit-select">
+            <option value="0">Any</option><option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select></label>
+        <button class="toggle" role="switch" data-ch="lcc" title="Cover the threats while spending as little cash as possible.">
+          <span class="switch" aria-hidden="true"></span>Least cash</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ============ LEFT: MONKEY SHOP ============ -->
+    <aside class="panel shop" id="shop" aria-label="Monkey shop">
+      <div class="shop-remove">Drop here to remove</div>
+      <div class="shop-head">
+        <h2 class="sign">Monkeys</h2>
+        <span class="shop-hint"><span class="hint-wide">Click or drag to add</span><span class="hint-narrow">Tap or drag down</span></span>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="unit-search" placeholder="Search…" aria-label="Search heroes or monkeys" />
+      </div>
+      <div class="cat-tabs" id="cat-tabs">
+        <button class="cat-tab active" data-filter="all">All</button>
+        <button class="cat-tab" data-filter="hero"><span class="dot" style="background:var(--hero-cat)"></span>Heroes</button>
+        <button class="cat-tab" data-filter="primary"><span class="dot" style="background:var(--primary-cat)"></span>Primary</button>
+        <button class="cat-tab" data-filter="military"><span class="dot" style="background:var(--military-cat)"></span>Military</button>
+        <button class="cat-tab" data-filter="magic"><span class="dot" style="background:var(--magic-cat)"></span>Magic</button>
+        <button class="cat-tab" data-filter="support"><span class="dot" style="background:var(--support-cat)"></span>Support</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </aside>
+
+    <!-- ============ CENTER: YOUR DEFENSE ============ -->
+    <section class="panel defense" aria-label="Your defense">
+      <div class="defense-head">
+        <div>
+          <h2 class="sign">Your Defense</h2>
+          <div id="rule-pills" class="pill-row" style="margin-top:12px;"></div>
+        </div>
+        <div class="spend-chips" id="spend-chips"></div>
+      </div>
+      <div class="next-step" id="next-step"></div>
+      <div class="dropzone" id="dropzone"></div>
+    </section>
+
+    <!-- ============ RIGHT: LIVE STRATEGY ============ -->
+    <aside class="panel strategy" aria-label="Live strategy">
+      <h2 class="sign" id="rec-title">Best Next Moves</h2>
+      <p class="section-sub">Click or drag a card into your defense.</p>
+      <div class="rec-list" id="rec-list"></div>
+      <div class="sub-title">What's still missing?</div>
+      <div id="gap-list" class="pill-row"></div>
+      <div class="sub-title">Bloon coverage</div>
+      <div id="coverage-grid" class="coverage-grid"></div>
+      <ul class="directive-list" id="directives"></ul>
+    </aside>
+
+    <!-- ============ BELOW: FULL GAME PLAN ============ -->
+    <section class="plan-area" aria-label="Full game plan">
+      <div class="strategy-tabs" id="strategy-tabs" role="group" aria-label="Strategies"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="sign">Round Timeline</h2>
+          <span class="meta-note" id="timeline-note"></span>
+        </div>
+        <div class="timeline-wrap"><div class="timeline" id="timeline"></div></div>
+      </div>
+      <div class="phase-list" id="phase-list"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="sign">Final Defense</h2>
+          <span class="meta-note">What your setup should look like by the last round</span>
+        </div>
+        <div id="final-grid" class="final-grid"></div>
+        <div class="sub-title">Full-plan bloon coverage</div>
+        <div id="plan-coverage" class="coverage-grid"></div>
+        <p class="cost-note" id="cost-note"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Fan-made strategy helper for Bloons TD 6. Not affiliated with or endorsed by Ninja Kiwi. Bloons TD 6 and its artwork are © Ninja Kiwi; portraits via the Bloons Wiki.
+    Paths are Top-Middle-Bottom tiers. Prices ignore Monkey Knowledge and discounts; prices marked ~ are estimates.<br>
+    <span id="portrait-status"></span></footer>
+
+  <!-- Upgrade menu -->
+  <dialog id="upgrade-dialog" aria-labelledby="up-title">
+    <div class="up-frame" id="upgrade-content"></div>
+  </dialog>
+
+  <!-- Monkey picker (opened by the + tile) -->
+  <dialog id="picker-dialog" aria-labelledby="picker-title">
+    <div class="up-frame">
+      <div class="up-head">
+        <div class="grow"><div class="kicker">Add to your defense</div><h2 id="picker-title">Choose a monkey</h2></div>
+        <button class="btn" data-picker="close">Close</button>
+      </div>
+      <div class="up-body" id="picker-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="synergy-dialog">
+    <div class="up-frame" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0; font-size:1.6rem; color:var(--ink);">Classic Synergies</h2>
+        <button class="btn" id="btn-close-dialog">Close</button>
+      </div>
+      <p style="font-size:.86rem; color:var(--ink-soft); margin:6px 0 0;">The tower pairings the planner uses when it scores recommendations.</p>
+      <div class="synergy-list" id="synergy-list"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Portrait manifest: which image file belongs to which monkey, upgrade and hero level.
+       Anything without an image falls back to a drawn monkey. See images/README.md. -->
+  <script src="images/manifest.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
