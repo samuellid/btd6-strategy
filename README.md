@@ -41,7 +41,7 @@ python3 -m http.server 8000   # visit http://localhost:8000
 
 Each tower in `js/data.js` has a coverage rating from 0 to 3 for every threat type (early game, camo, lead, purple, ceramic, MOAB, DDT, BAD, stall, buffs and cleanup), plus a list of known synergies with other towers.
 
-For each candidate tower, `recommendBranches()` in `js/app.js` adds up:
+For each candidate tower, `recommendBranches()` in `js/engine.js` adds up:
 
 1. **Synergy** with towers already in your defense, in both directions.
 2. **Gap filling**: how much it covers threats your defense is still weak against, weighted by the mode (for example, camo and lead count for more in ABR, where they arrive on rounds 5 and 10).
@@ -59,7 +59,8 @@ It then picks three different kinds of move: the best synergy, the best gap-fill
 index.html          Page layout
 css/styles.css      Jungle-workshop theme and responsive layout
 js/data.js          Game data: maps, modes, towers, heroes, prices, upgrade names and notes
-js/app.js           Recommendation engine, game-plan builder, rendering, drag and drop
+js/engine.js        Strategy engine: recommendations, game-plan builder, cash model (no page code)
+js/app.js           Page state, rendering, drag and drop
 images/             Tower and hero portraits, plus manifest.js mapping each one
 tools/              build-portraits.py: rebuilds images/ from saved wiki PNGs
 docs/screenshot.png Screenshot for this README
