@@ -4,6 +4,12 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+__pycache__/
+*.pyc
 
 # Node (if you add tooling later)
 node_modules/
+
+# Data-mined map geometry: build it locally with tools/build-geometry.mjs, never commit it
+js/map-geometry.local.js
+MapModels/

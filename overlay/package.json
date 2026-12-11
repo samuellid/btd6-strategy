@@ -1,0 +1,14 @@
+{
+  "name": "btd6-overlay",
+  "version": "0.1.0",
+  "description": "Always-on-top BTD6 coach that shows the strategy engine's next moves while you play",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
